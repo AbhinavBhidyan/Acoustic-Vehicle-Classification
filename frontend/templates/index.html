@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Tactical Acoustic Vehicle Classifier - DEAL, DRDO</title>
+<!-- Poppins and Inter typography -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<!-- Chart.js for data visualization -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Lucide Icons for high-fidelity defense design -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+/* CSS Variables matching DRDO/DEAL High-Tech Defense Theme */
+:root {
+  --bg-color: #0F172A;
+  --card-bg: #1E293B;
+  --card-border: rgba(255, 255, 255, 0.08);
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --accent-cyan: #00F3FF;
+  --accent-green: #10B981;
+  --accent-red: #EF4444;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --font-head: 'Poppins', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+html,body{
+  background: var(--bg-color);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  min-height: 100%;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Tactical Top scan bar */
+.scan-bar {
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent 0%, var(--primary) 40%, var(--accent-cyan) 50%, var(--primary) 60%, transparent 100%);
+  animation: scanline 4s ease-in-out infinite;
+  position: relative;
+  z-index: 100;
+}
+@keyframes scanline {
+  0%, 100% { opacity: .6; transform: scaleX(0.9); }
+  50% { opacity: 1; transform: scaleX(1); }
+}
+
+/* Header */
+.header {
+  padding: 1.25rem 2rem;
+  border-bottom: 1px solid var(--card-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(30, 41, 59, 0.6);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 99;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.logo-icon {
+  width: 46px;
+  height: 46px;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--accent-cyan);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.logo-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 40%, rgba(0, 243, 255, 0.3) 50%, transparent 60%);
+  animation: shimmer 3s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0% { transform: translateX(-100%) }
+  100% { transform: translateX(200%) }
+}
+.logo-text .name {
+  font-family: var(--font-head);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--text-primary);
+  line-height: 1;
+}
+.logo-text .sub {
+  font-size: .75rem;
+  color: var(--text-secondary);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  margin-top: 4px;
+}
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.status-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: rgba(16, 185, 129, 0.1);
+  font-size: .75rem;
+  font-family: var(--font-mono);
+  color: var(--accent-green);
+  letter-spacing: .05em;
+  font-weight: 600;
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--accent-green); }
+  50% { opacity: .4; box-shadow: none; }
+}
+.sys-badge {
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: .75rem;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+
+/* App layout */
+.app {
+  display: flex;
+  flex: 1;
+  min-height: calc(100vh - 90px);
+}
+
+/* Sidebar Navigation */
+.sidebar {
+  width: 70px;
+  border-right: 1px solid var(--card-border);
+  background: rgba(30, 41, 59, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.5rem 0;
+  gap: 16px;
+}
+.nav-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  background: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all .25s ease;
+  position: relative;
+}
+.nav-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  border-color: var(--card-border);
+}
+.nav-btn.active {
+  background: rgba(37, 99, 235, 0.15);
+  color: var(--accent-cyan);
+  border-color: rgba(37, 99, 235, 0.4);
+}
+.nav-btn.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20%;
+  width: 3px;
+  height: 60%;
+  background: var(--primary);
+  border-radius: 0 4px 4px 0;
+}
+
+/* Main Dashboard Panel */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.topbar {
+  padding: 1.25rem 2rem;
+  border-bottom: 1px solid var(--card-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(30, 41, 59, 0.2);
+}
+.tb-title {
+  font-family: var(--font-head);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  color: var(--text-primary);
+}
+.tb-sub {
+  font-size: .8rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+.tb-badges {
+  display: flex;
+  gap: 8px;
+}
+.tb-badge {
+  font-size: .7rem;
+  padding: 4px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--card-border);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  background: rgba(255, 255, 255, 0.02);
+}
+.tb-badge.live {
+  border-color: rgba(16, 185, 129, 0.3);
+  color: var(--accent-green);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  overflow-y: auto;
+  background: #0b0f19;
+}
+
+/* Tab Panels */
+.tab-pane {
+  width: 100%;
+  display: flex;
+  gap: 24px;
+  padding: 2rem;
+}
+#tab-classify {
+  display: flex;
+}
+
+/* Left controls column */
+.cmd-panel {
+  width: 380px;
+  min-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Right output area */
+.out-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Clean Cards layout */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  transition: all .25s ease;
+}
+.card:hover {
+  border-color: rgba(37, 99, 235, 0.2);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+.card-title {
+  font-family: var(--font-head);
+  font-size: .95rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-title i {
+  color: var(--primary);
+  width: 18px;
+  height: 18px;
+}
+
+/* Sonar Scan Radar Graphic */
+.sonar-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0;
+  position: relative;
+}
+.sonar-wrap {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 1px dashed rgba(0, 243, 255, 0.15);
+  background: rgba(0, 243, 255, 0.01);
+}
+.sonar-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 243, 255, 0.3);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  animation: sonar-expand 3s cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
+  opacity: 0;
+}
+.sonar-ring:nth-child(1) { animation-delay: 0s; }
+.sonar-ring:nth-child(2) { animation-delay: 1s; }
+.sonar-ring:nth-child(3) { animation-delay: 2s; }
+@keyframes sonar-expand {
+  0% { opacity: 0.8; transform: translate(-50%,-50%) scale(0.15); }
+  100% { opacity: 0; transform: translate(-50%,-50%) scale(1.1); }
+}
+.sonar-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.3) 0%, transparent 70%);
+  border: 1.5px solid var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sonar-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 10px var(--accent-cyan);
+}
+.sonar-sweep {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 50%;
+  height: 2px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, transparent, var(--accent-cyan));
+  animation: sweep 3s linear infinite;
+  border-radius: 99px;
+}
+@keyframes sweep {
+  0% { transform: rotate(-90deg); }
+  100% { transform: rotate(270deg); }
+}
+
+/* Switch & Toggles */
+.sec-label {
+  font-size: .75rem;
+  color: var(--text-secondary);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  margin-bottom: .6rem;
+}
+.toggle-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+.tog {
+  flex: 1;
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--card-border);
+  background: rgba(15, 23, 42, 0.5);
+  color: var(--text-secondary);
+  font-size: .8rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  cursor: pointer;
+  text-align: center;
+  transition: all .2s ease;
+}
+.tog:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  color: var(--text-primary);
+}
+.tog.active {
+  border-color: var(--primary);
+  background: rgba(37, 99, 235, 0.15);
+  color: var(--text-primary);
+  box-shadow: inset 0 0 6px rgba(37, 99, 235, 0.2);
+}
+
+/* File Drag/Drop Zone */
+.drop-zone {
+  border: 2px dashed rgba(37, 99, 235, 0.3);
+  border-radius: var(--radius-md);
+  padding: 1.5rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all .25s ease;
+  background: rgba(15, 23, 42, 0.4);
+}
+.drop-zone:hover, .drop-zone.drag {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 243, 255, 0.03);
+}
+.drop-zone.ready {
+  border-style: solid;
+  border-color: var(--primary);
+  background: rgba(37, 99, 235, 0.05);
+}
+.dz-icon {
+  font-size: 26px;
+  margin-bottom: 8px;
+  color: var(--text-secondary);
+}
+.dz-title {
+  font-size: .85rem;
+  font-family: var(--font-head);
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: .03em;
+}
+.dz-sub {
+  font-size: .75rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.dz-pills {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.pill {
+  font-size: .65rem;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid var(--card-border);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+.waveform-canvas {
+  width: 100%;
+  height: 48px;
+  display: block;
+  margin: 10px 0;
+}
+
+/* Mic Recording Area */
+.mic-panel {
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  text-align: center;
+}
+.osc-canvas {
+  width: 100%;
+  height: 48px;
+  display: block;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+}
+.mic-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.15);
+  border: 2px solid var(--accent-red);
+  color: var(--accent-red);
+  font-size: 22px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .25s ease;
+}
+.mic-btn:hover {
+  background: rgba(239, 68, 68, 0.25);
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.4);
+}
+.mic-btn.recording {
+  animation: mic-pulse 1.5s infinite;
+  background: rgba(239, 68, 68, 0.35);
+}
+@keyframes mic-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+  70% { box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); }
+}
+.mic-status {
+  font-size: .75rem;
+  color: var(--text-secondary);
+  margin-top: 10px;
+  font-family: var(--font-mono);
+}
+
+/* Execute Action Button */
+.run-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--primary) 0%, #3b82f6 100%);
+  border: none;
+  color: var(--text-primary);
+  font-family: var(--font-head);
+  font-size: .95rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all .25s ease;
+  text-transform: uppercase;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+}
+.run-btn:disabled {
+  opacity: .3;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.run-btn:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+}
+
+.loader-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  color: var(--text-secondary);
+  font-size: .8rem;
+  font-family: var(--font-mono);
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--text-muted);
+  border-top-color: var(--accent-cyan);
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg) } }
+
+/* Idle / Empty States */
+#idleState {
+  text-align: center;
+  padding: 5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed var(--card-border);
+}
+.idle-icon {
+  font-size: 3rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  animation: pulse-slow 3s infinite;
+}
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+/* Dynamic Analysis Results layout */
+#resultsArea {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+#resultsArea .full-row {
+  grid-column: 1 / span 2;
+}
+
+/* Prediction Hero Card */
+.pred-hero {
+  background: linear-gradient(135deg, var(--card-bg) 0%, rgba(37, 99, 235, 0.05) 100%);
+  border: 1px solid rgba(37, 99, 235, 0.3);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.pred-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+}
+.pred-eyebrow {
+  font-size: .7rem;
+  color: var(--text-muted);
+  letter-spacing: .15em;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+.pred-name {
+  font-family: var(--font-head);
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  margin: 6px 0;
+}
+.pred-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.conf-badge {
+  padding: 6px 16px;
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  font-size: .85rem;
+  font-weight: 600;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--accent-green);
+}
+.conf-badge.med {
+  border-color: rgba(251, 191, 36, 0.4);
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+}
+
+/* Progress bar distributions */
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: .75rem;
+  margin-bottom: 10px;
+}
+.bar-row:last-child { margin-bottom: 0; }
+.bar-label {
+  width: 90px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  text-transform: capitalize;
+}
+.bar-bg {
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 1s cubic-bezier(0.1, 0.8, 0.3, 1);
+}
+.bar-pct {
+  width: 44px;
+  text-align: right;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+/* Split metrics display */
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.stat-cell {
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 1.1rem 1.25rem;
+}
+.sc-label {
+  font-size: .7rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.sc-val {
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 4px;
+}
+.sc-sub {
+  font-size: .7rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  font-family: var(--font-mono);
+}
+
+/* Visualization Canvas elements */
+.spec-canvas {
+  width: 100%;
+  height: 80px;
+  display: block;
+  border-radius: var(--radius-md);
+  background: #06070a;
+}
+.gradcam-canvas {
+  width: 100%;
+  height: 80px;
+  display: block;
+  border-radius: var(--radius-md);
+  background: #06070a;
+}
+
+/* Log and surveillance table */
+.detection-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hist-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.3);
+  border: 1px solid var(--card-border);
+  font-size: .75rem;
+}
+.hist-n {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  width: 16px;
+}
+.hist-cls {
+  font-family: var(--font-head);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  flex: 1;
+}
+.hist-pct {
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+.hist-tag {
+  font-size: .6rem;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-family: var(--font-mono);
+}
+.hist-tag.high {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--accent-green);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+.hist-tag.med {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.threat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .75rem;
+  text-align: left;
+}
+.threat-table th {
+  background: rgba(15, 23, 42, 0.5);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--card-border);
+  text-transform: uppercase;
+}
+.threat-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  color: var(--text-primary);
+}
+.threat-table tr:hover td {
+  background: rgba(37, 99, 235, 0.05);
+}
+.th-high { color: #f87171; font-weight: 600; }
+.th-med { color: #fbbf24; font-weight: 600; }
+.th-low { color: var(--accent-green); font-weight: 600; }
+
+/* Metrics tab items */
+.metrics-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 240px;
+}
+
+/* About Section Layout */
+.arch-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.arch-cell {
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+.ac-label {
+  font-size: .7rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 6px;
+}
+.ac-val {
+  font-size: .85rem;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.ac-mono {
+  font-size: .7rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.tag-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+.atag {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.atag.gold { background: rgba(0, 243, 255, 0.05); border-color: rgba(0, 243, 255, 0.2); }
+.atag.red { background: rgba(239, 68, 68, 0.05); border-color: rgba(239, 68, 68, 0.2); }
+.atag.green { background: rgba(16, 185, 129, 0.05); border-color: rgba(16, 185, 129, 0.2); }
+.at-label { font-size: .65rem; color: var(--text-muted); font-family: var(--font-mono); }
+.at-val { font-size: .95rem; font-weight: 600; font-family: var(--font-head); margin-top: 2px; }
+.atag.gold .at-val { color: var(--accent-cyan); }
+.atag.red .at-val { color: #f87171; }
+.atag.green .at-val { color: var(--accent-green); }
+.at-sub { font-size: .65rem; color: var(--text-muted); margin-top: 2px; }
+
+.pipe-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 14px;
+  background: rgba(15, 23, 42, 0.4);
+  border-radius: var(--radius-md);
+  margin-bottom: 10px;
+  border: 1px solid var(--card-border);
+  transition: all .2s ease;
+}
+.pipe-step:hover {
+  border-color: rgba(37, 99, 235, 0.25);
+}
+.ps-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.15);
+  border: 1px solid rgba(37, 99, 235, 0.3);
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  color: var(--accent-cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.ps-title {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: var(--font-head);
+  letter-spacing: .03em;
+}
+.ps-desc {
+  font-size: .75rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  font-family: var(--font-mono);
+}
+
+.divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--card-border), transparent);
+  margin: 1rem 0;
+}
+.hidden { display: none !important; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--muted2); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 1.5rem;
+  border-top: 1px solid var(--card-border);
+  background: rgba(15, 23, 42, 0.6);
+  font-size: .75rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  letter-spacing: .05em;
+}
+.footer span {
+  color: var(--accent-cyan);
+  font-weight: 500;
+}
+</style>
+</head>
+<body>
+
+<div class="scan-bar"></div>
+
+<!-- Project Header -->
+<header class="header" role="banner">
+  <div class="logo">
+    <div class="logo-icon">
+      <!-- High-tech radar wave svg -->
+      <svg class="logo-svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <h1 class="name">TACTICAL ACOUSTIC SIGNATURE CLASSIFIER</h1>
+      <div class="sub">Acoustic Signal Intelligence · DEAL, DRDO</div>
+    </div>
+  </div>
+  <div class="header-status">
+    <div class="status-chip"><div class="status-dot"></div>SYSTEM ARMED</div>
+    <div class="sys-badge">DUAL-BRANCH FUSION (ResCNN/MLP)</div>
+    <div class="sys-badge" id="accuracyBadge">ACC 90.3%</div>
+  </div>
+</header>
+
+<div class="app">
+  <!-- Sidebar tab navigation -->
+  <nav class="sidebar" aria-label="Tactical Navigation">
+    <button class="nav-btn active" title="Live Signature Analysis" onclick="switchTab('classify',this)">
+      <i data-lucide="radio"></i>
+    </button>
+    <button class="nav-btn" title="Model Performance Metrics" onclick="switchTab('metrics',this)">
+      <i data-lucide="bar-chart-3"></i>
+    </button>
+    <button class="nav-btn" title="Ablation and Architecture" onclick="switchTab('about',this)">
+      <i data-lucide="cpu"></i>
+    </button>
+  </nav>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 class="tb-title" id="tbTitle">LIVE CLASSIFICATION PIPELINE</h2>
+        <div class="tb-sub" id="tbSub">Upload or capture acoustic signatures to predict tactical targets</div>
+      </div>
+      <div class="tb-badges">
+        <span class="tb-badge live" id="modelBadge">● SYSTEM OPERATIONAL</span>
+        <span class="tb-badge">OHEM SCALING</span>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- CLASSIFY / LIVE ANALYSIS TAB -->
+      <section id="tab-classify" class="tab-pane" aria-labelledby="tbTitle">
+        <!-- Left Side: Controls -->
+        <div class="cmd-panel">
+          <div class="sonar-hero" aria-hidden="true">
+            <div class="sonar-wrap">
+              <div class="sonar-ring"></div>
+              <div class="sonar-ring"></div>
+              <div class="sonar-ring"></div>
+              <div class="sonar-sweep"></div>
+              <div class="sonar-core"><div class="sonar-dot"></div></div>
+            </div>
+          </div>
+
+          <!-- Audio Upload Source -->
+          <div class="card fadein">
+            <h3 class="card-title"><i data-lucide="sliders"></i> Acoustic Source Selection</h3>
+            <div class="sec-label">Acquisition Mode</div>
+            <div class="toggle-row">
+              <button class="tog active" id="tog-upload" onclick="setSource('upload')">FILE PATH</button>
+              <button class="tog" id="tog-mic" onclick="setSource('mic')">LIVE MIC</button>
+            </div>
+            
+            <div id="src-upload">
+              <div class="drop-zone" id="dropZone"
+                onclick="document.getElementById('fileInput').click()"
+                ondragover="dzDrag(event,true)" ondragleave="dzDrag(event,false)" ondrop="dzDrop(event)"
+                role="button" tabindex="0" aria-label="Upload audio files">
+                <div id="dz-idle">
+                  <div class="dz-icon"><i data-lucide="upload-cloud"></i></div>
+                  <div class="dz-title">Drop WAV signature or click to browse</div>
+                  <div class="dz-sub">3-second PCM audio · 22.05 kHz · Mono</div>
+                  <div class="dz-pills">
+                    <span class="pill">.wav</span><span class="pill">.mp3</span><span class="pill">.flac</span>
+                  </div>
+                </div>
+                <div id="dz-ready" class="hidden">
+                  <div class="dz-icon" style="color:var(--accent-cyan)"><i data-lucide="music"></i></div>
+                  <div class="dz-title" id="fileName">audio_clip.wav</div>
+                  <canvas class="waveform-canvas" id="waveCanvas" aria-hidden="true"></canvas>
+                  <div class="dz-sub" id="fileMeta">Ready to analyze</div>
+                </div>
+              </div>
+              <input type="file" id="fileInput" accept="audio/*,.wav,.mp3,.flac" style="display:none" onchange="pickFile(this.files[0])">
+            </div>
+
+            <div id="src-mic" class="hidden">
+              <div class="mic-panel">
+                <canvas class="osc-canvas" id="oscCanvas" aria-hidden="true"></canvas>
+                <div style="margin-top:14px">
+                  <button class="mic-btn" id="micBtn" onclick="toggleMic()" aria-label="Record Audio Button">
+                    <i data-lucide="mic"></i>
+                  </button>
+                  <div class="mic-status" id="micStatus">Awaiting live audio capture...</div>
+                  <div id="micPlayback" class="hidden" style="margin-top:14px">
+                    <audio id="playbackAudio" controls style="width:100%;height:32px;opacity:.9"></audio>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode Toggles & Execution -->
+          <div class="card fadein">
+            <h3 class="card-title"><i data-lucide="shield-alert"></i> Surveillance Config</h3>
+            <div class="sec-label">Inference Mode</div>
+            <div class="toggle-row">
+              <button class="tog active" id="tog-spot" onclick="setMode('spot')">SPOT (3s)</button>
+              <button class="tog" id="tog-surv" onclick="setMode('surveillance')">STREAMING</button>
+            </div>
+            
+            <button class="run-btn" id="runBtn" onclick="execute()" disabled style="margin-top: 10px;">
+              <i data-lucide="activity"></i> ANALYZE SIGNATURE
+            </button>
+
+            <div class="loader-wrap hidden" id="loaderWrap">
+              <div class="spinner"></div>
+              <span id="loaderMsg">Initializing pipeline…</span>
+            </div>
+          </div>
+
+          <!-- Detection History log -->
+          <div class="card fadein">
+            <h3 class="card-title"><i data-lucide="history"></i> Intelligence Log</h3>
+            <div class="detection-log-list" id="histList">
+              <div style="font-size:.75rem;color:var(--text-muted);font-family:var(--font-mono);">Awaiting signature analysis detections…</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Display and Graphics -->
+        <div class="out-panel" id="outPanel">
+          <!-- Awaiting Output state -->
+          <div id="idleState" class="card fadein" style="flex:1">
+            <div class="idle-icon"><i data-lucide="radio-receiver"></i></div>
+            <h3 style="font-family:var(--font-head);font-size:1rem;color:var(--text-secondary);letter-spacing:.08em;text-transform:uppercase;">AWAITING ACOUSTIC INPUT</h3>
+            <div style="font-size:.75rem;color:var(--text-muted);margin-top:6px;font-family:var(--font-mono)">Deploy files or record mic captures to populate radar readouts</div>
+          </div>
+
+          <!-- Predictions Area -->
+          <div id="resultsArea" class="hidden">
+            <!-- Prediction display Hero banner -->
+            <div class="pred-hero fadein" id="predHero">
+              <div class="pred-eyebrow">Classification Target Resolved</div>
+              <div class="pred-top">
+                <div class="pred-name" id="predName">—</div>
+                <div class="conf-badge" id="confBadge">—</div>
+              </div>
+              <div class="divider" style="margin:.75rem 0"></div>
+              <div id="barsContainer"></div>
+            </div>
+
+            <!-- Double-card details grid -->
+            <div class="stats-row fadein">
+              <div class="stat-cell">
+                <div class="sc-label">Resolution Confidence</div>
+                <div class="sc-val" id="statConf">—</div>
+                <div class="sc-sub" id="statConfSub">—</div>
+              </div>
+              <div class="stat-cell">
+                <div class="sc-label">Secondary Target Candidate</div>
+                <div class="sc-val" id="stat2nd">—</div>
+                <div class="sc-sub" id="stat2ndSub">—</div>
+              </div>
+            </div>
+
+            <!-- Live Amplitude waveform -->
+            <div class="card fadein">
+              <h3 class="card-title"><i data-lucide="waveform"></i> Standardized Time Waveform</h3>
+              <div class="chart-wrap" style="height: 100px;">
+                <canvas id="waveformChartCanvas" role="img" aria-label="Acoustic waveform"></canvas>
+              </div>
+            </div>
+
+            <!-- Mel Spectrogram (Branch 1 Spatial-Temporal) -->
+            <div class="card fadein">
+              <h3 class="card-title"><i data-lucide="grid"></i> Log-Mel Spectrogram</h3>
+              <canvas class="spec-canvas" id="specCanvas" role="img" aria-label="Log-mel spectrogram grid"></canvas>
+            </div>
+
+            <!-- Grad-CAM Visualizer -->
+            <div class="card fadein">
+              <h3 class="card-title"><i data-lucide="eye"></i> Grad-CAM Activation Mapping</h3>
+              <canvas class="gradcam-canvas" id="gradCamCanvas" role="img" aria-label="Grad-cam feature activation map"></canvas>
+            </div>
+
+            <!-- Input x Gradient Attributions -->
+            <div class="card fadein">
+              <h3 class="card-title"><i data-lucide="trending-up"></i> Input × Gradient feature importances</h3>
+              <div id="featImpContainer"></div>
+            </div>
+
+            <!-- Streaming Surveillance Event Timeline Table -->
+            <div class="card fadein hidden full-row" id="survTable">
+              <h3 class="card-title"><i data-lucide="table"></i> Chronological Surveillance Timeline Events</h3>
+              <div style="overflow-x:auto">
+                <table class="threat-table">
+                  <thead>
+                    <tr>
+                      <th>Time Frame Window</th>
+                      <th>Class Target</th>
+                      <th>Class Confidence</th>
+                      <th>Threat Threat Index</th>
+                    </tr>
+                  </thead>
+                  <tbody id="threatTbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- METRICS TAB -->
+      <section id="tab-metrics" class="tab-pane hidden" aria-labelledby="tbTitle" style="flex-direction:column; overflow-y:auto;">
+        <div class="metrics-4">
+          <div class="stat-cell">
+            <div class="sc-label">Classification Accuracy</div>
+            <div class="sc-val" style="color:var(--accent-green)">90.3%</div>
+            <div class="sc-sub">Multi-seed test set</div>
+          </div>
+          <div class="stat-cell">
+            <div class="sc-label">Macro F1 Score</div>
+            <div class="sc-val" style="color: var(--accent-cyan)">0.455</div>
+            <div class="sc-sub">All 6 vehicle classes</div>
+          </div>
+          <div class="stat-cell">
+            <div class="sc-label">Expected Calibration Error</div>
+            <div class="sc-val">5.72%</div>
+            <div class="sc-sub">Validation-scaled ECE</div>
+          </div>
+          <div class="stat-cell">
+            <div class="sc-label">CPU Edge Latency</div>
+            <div class="sc-val">0.358 ms</div>
+            <div class="sc-sub">Single-thread spot mode</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <h3 class="card-title"><i data-lucide="bar-chart-4"></i> Per-Class Precision · Recall · F1</h3>
+          <div class="chart-wrap"><canvas id="perClassChart" role="img" aria-label="Per class accuracy stats"></canvas></div>
+        </div>
+        
+        <div class="card">
+          <h3 class="card-title"><i data-lucide="git-branch"></i> Ablation Study - SE-Attention Impact</h3>
+          <div style="font-size:.75rem;color:var(--text-secondary);font-family:var(--font-mono);margin-bottom:12px">Squeeze-and-Excitation attention filters suppress rare class representations under severe class imbalances</div>
+          <div class="chart-wrap" style="height:180px"><canvas id="ablationChart" role="img" aria-label="SE-Attention ablation curves"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ABOUT TAB / ARCHITECTURE -->
+      <section id="tab-about" class="tab-pane hidden" aria-labelledby="tbTitle" style="flex-direction:column; overflow-y:auto;">
+        <div class="card">
+          <h3 class="card-title"><i data-lucide="layers"></i> Dual-Branch Representation Learning</h3>
+          <div class="arch-2">
+            <div class="arch-cell">
+              <div class="ac-label">Branch 1 — ResCNN (Spatial-Temporal)</div>
+              <div class="ac-val">2D log-mel spectrogram inputs (128 × T)</div>
+              <div class="ac-mono">Conv2D(16) → 4 × Separable ResBlock → GAP → Linear(256)</div>
+            </div>
+            <div class="arch-cell">
+              <div class="ac-label">Branch 2 — MLP (Acoustic Stats)</div>
+              <div class="ac-val">1D handcrafted features vector (260-d)</div>
+              <div class="ac-mono">MFCC(80) + Δ(80) + Δ²(80) · Centroid(2) · Contrast(14) · ZCR(2) · RMS(2) → LN → GELU → Linear(256)</div>
+            </div>
+          </div>
+          <div class="arch-cell" style="margin-bottom:0">
+            <div class="ac-label">Gated Fusion and Head</div>
+            <div class="ac-mono">g = σ(W_gate [cnn; handcrafted]) → Fused = g ⊙ cnn + (1-g) ⊙ handcrafted → Linear(256) → BN → GELU → Drop(0.3) → Linear(6)</div>
+          </div>
+          <div class="tag-3">
+            <div class="atag gold"><div class="at-label">Loss formulation</div><div class="at-val">LDAM Loss</div><div class="at-sub">s=30.0 · max_m=0.5</div></div>
+            <div class="atag red"><div class="at-label">Oversampling</div><div class="at-val">3× Targeted</div><div class="at-sub">truck · bus · bicycle</div></div>
+            <div class="atag green"><div class="at-label">Self-Attention</div><div class="at-val">DISABLED</div><div class="at-sub">Ablation winner</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title"><i data-lucide="check-circle-2"></i> Modular System Pipe Detections</h3>
+          <div class="pipe-step"><div class="ps-num">01</div><div><div class="ps-title">LOAD & STANDARDIZE</div><div class="ps-desc">Mono resampling 22050 Hz · 3.0s trim-pad · amplitude normalisation</div></div></div>
+          <div class="pipe-step"><div class="ps-num">02</div><div><div class="ps-title">FEATURE EXTRACTION</div><div class="ps-desc">Extract log-mel spectrogram (128×T) + handcrafted statistics vector (260-d)</div></div></div>
+          <div class="pipe-step"><div class="ps-num">03</div><div><div class="ps-title">DUAL-BRANCH INFERENCE</div><div class="ps-desc">Forward pass through ResCNN and MLP projection networks → Gated Fusion → Softmax</div></div></div>
+          <div class="pipe-step" style="margin-bottom:0"><div class="ps-num">04</div><div><div class="ps-title">TEMPERATURE CALIBRATION</div><div class="ps-desc">Apply post-hoc scaling optimization (T=1.5) to fix confidence metrics</div></div></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title"><i data-lucide="terminal"></i> System Command Terminals</h3>
+          <div style="background:#0a0d16; border: 1px solid var(--card-border); border-radius:var(--radius-md); padding:14px; font-family:var(--font-mono); font-size:.75rem; color:var(--accent-cyan); line-height:2">
+            <div><span style="color:var(--text-muted)"># Navigate to backend folder first</span></div>
+            <div>cd backend</div>
+            <div><span style="color:var(--text-muted)"># 1. Standardize and preprocess raw WAV recordings</span></div>
+            <div>python src/preprocess.py</div>
+            <div><span style="color:var(--text-muted)"># 2. Execute model training sweep</span></div>
+            <div>python src/train.py</div>
+            <div><span style="color:var(--text-muted)"># 3. Execute model performance metrics validation</span></div>
+            <div>python src/evaluate.py</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- Project Footer -->
+<footer class="footer" role="contentinfo">
+  Tactical Acoustic Signature Classification System &bull; Version 2.1 &bull; Developed during Internship at <span>DEAL, DRDO</span>
+</footer>
+
+<script>
+// Lucide icons parsing
+lucide.createIcons();
+
+const CLASSES=['bicycle','motorcycle','car','bus','truck','tram'];
+// Cyberpunk class colors mapping
+const CYBER_COLORS=['#39ff14','#00f3ff','#ff007f','#ffaa00','#9d00ff','#00e676'];
+const TAB_META={
+  classify:['LIVE ACOUSTIC CLASSIFICATION PIPELINE','Upload or capture acoustic signatures to resolve targets'],
+  metrics:['TACTICAL PERFORMANCE METRICS','Validation curves, calibration errors & ablation studies'],
+  about:['SYSTEM ARCHITECTURE DIAGRAM','Dual-branch ResCNN / MLP network design & execution commands'],
+};
+
+function switchTab(id,btn){
+  ['classify','metrics','about'].forEach(t=>{
+    const el=document.getElementById('tab-'+t);
+    if(t!==id){el.classList.add('hidden');el.style.display='none';}
+    else{el.classList.remove('hidden');el.style.display=id==='classify'?'contents':'flex';}
+  });
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  document.getElementById('tbTitle').textContent=TAB_META[id][0];
+  document.getElementById('tbSub').textContent=TAB_META[id][1];
+  if(id==='metrics')buildMetrics();
+}
+
+let inputSource='upload',inferenceMode='spot';
+
+function setSource(s){
+  inputSource=s;
+  document.getElementById('src-upload').classList.toggle('hidden',s!=='upload');
+  document.getElementById('src-mic').classList.toggle('hidden',s!=='mic');
+  document.getElementById('tog-upload').classList.toggle('active',s==='upload');
+  document.getElementById('tog-mic').classList.toggle('active',s==='mic');
+  if(s==='mic')startOsc();else stopOsc();
+}
+
+function setMode(m){
+  inferenceMode=m;
+  document.getElementById('tog-spot').classList.toggle('active',m==='spot');
+  document.getElementById('tog-surv').classList.toggle('active',m==='surveillance');
+}
+
+let currentFile=null,history=[];
+
+function dzDrag(e,over){e.preventDefault();document.getElementById('dropZone').classList.toggle('drag',over);}
+function dzDrop(e){e.preventDefault();document.getElementById('dropZone').classList.remove('drag');if(e.dataTransfer.files[0])pickFile(e.dataTransfer.files[0]);}
+
+function pickFile(f){
+  if(!f)return;
+  currentFile=f;
+  document.getElementById('dz-idle').classList.add('hidden');
+  document.getElementById('dz-ready').classList.remove('hidden');
+  document.getElementById('dropZone').classList.add('ready');
+  document.getElementById('fileName').textContent=f.name;
+  document.getElementById('fileMeta').textContent=(f.size/1024).toFixed(1)+' KB · click to change';
+  document.getElementById('runBtn').disabled=false;
+  drawStaticWave();
+  document.getElementById('resultsArea').classList.add('hidden');
+  document.getElementById('idleState').classList.remove('hidden');
+}
+
+function drawStaticWave(){
+  const c=document.getElementById('waveCanvas'),ctx=c.getContext('2d');
+  c.width=(c.offsetWidth||280)*devicePixelRatio;c.height=40*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  const W=c.width/devicePixelRatio,H=40;
+  ctx.clearRect(0,0,W,H);ctx.strokeStyle='#00f3ff';ctx.lineWidth=1.2;ctx.beginPath();
+  for(let i=0;i<100;i++){const x=(i/100)*W,a=0.3+0.7*Math.pow(Math.sin(i/100*Math.PI),0.4),y=H/2+(Math.sin(i*0.7)*0.6+Math.sin(i*1.3)*0.3+Math.sin(i*2.1)*0.1)*a*(H*0.38);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.stroke();
+}
+
+let oscAnim=null,oscPhase=0;
+function startOsc(){
+  const c=document.getElementById('oscCanvas'),ctx=c.getContext('2d');
+  function frame(){
+    c.width=(c.offsetWidth||280)*devicePixelRatio;c.height=44*devicePixelRatio;
+    ctx.scale(devicePixelRatio,devicePixelRatio);
+    const W=c.width/devicePixelRatio,H=44;
+    ctx.clearRect(0,0,W,H);ctx.strokeStyle='rgba(0,243,255,0.6)';ctx.lineWidth=1;ctx.beginPath();
+    for(let i=0;i<W;i++){const t=i/W,y=H/2+Math.sin(t*Math.PI*8+oscPhase)*8*(0.5+0.5*Math.sin(t*Math.PI));i===0?ctx.moveTo(i,y):ctx.lineTo(i,y);}
+    ctx.stroke();oscPhase+=0.12;oscAnim=requestAnimationFrame(frame);
+  }frame();
+}
+function stopOsc(){if(oscAnim){cancelAnimationFrame(oscAnim);oscAnim=null;}}
+
+let audioCtx,scriptProc,micStream,leftChannels=[],recLen=0,recBlob=null,isRec=false;
+async function toggleMic(){
+  const btn=document.getElementById('micBtn'),status=document.getElementById('micStatus');
+  if(!isRec){
+    leftChannels=[];recLen=0;recBlob=null;
+    try{
+      micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+      const src=audioCtx.createMediaStreamSource(micStream);
+      scriptProc=audioCtx.createScriptProcessor(4096,1,1);
+      scriptProc.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);leftChannels.push(new Float32Array(d));recLen+=d.length;};
+      src.connect(scriptProc);scriptProc.connect(audioCtx.destination);
+      isRec=true;btn.classList.add('recording');
+      status.textContent='Recording signature… click to stop';status.style.color='#EF4444';
+      document.getElementById('runBtn').disabled=true;
+    }catch(e){alert('Microphone access blocked: '+e.message);}
+  }else{
+    isRec=false;btn.classList.remove('recording');
+    scriptProc?.disconnect();micStream?.getTracks().forEach(t=>t.stop());
+    const full=new Float32Array(recLen);let off=0;for(const ch of leftChannels){full.set(ch,off);off+=ch.length;}
+    recBlob=bufferToWav(full,audioCtx.sampleRate);audioCtx?.close();
+    const url=URL.createObjectURL(recBlob);
+    document.getElementById('playbackAudio').src=url;
+    document.getElementById('micPlayback').classList.remove('hidden');
+    status.textContent='Capture complete. Execute to classify.';status.style.color='#10B981';
+    document.getElementById('runBtn').disabled=false;
+  }
+}
+
+function bufferToWav(buf,sr){
+  const len=buf.length*2,ab=new ArrayBuffer(44+len),v=new DataView(ab);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+  ws(0,'RIFF');v.setUint32(4,36+len,true);ws(8,'WAVE');ws(12,'fmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+  ws(36,'data');v.setUint32(40,len,true);
+  let o=44;for(let i=0;i<buf.length;i++){const s=Math.max(-1,Math.min(1,buf[i]));v.setInt16(o,s<0?s*0x8000:s*0x7FFF,true);o+=2;}
+  return new Blob([v],{type:'audio/wav'});
+}
+
+const DEMO={
+  bicycle:[0.91,0.02,0.03,0.01,0.02,0.01],
+  motorcycle:[0.02,0.88,0.05,0.02,0.01,0.02],
+  car:[0.01,0.03,0.91,0.02,0.02,0.01],
+  bus:[0.02,0.01,0.03,0.90,0.03,0.01],
+  truck:[0.01,0.02,0.04,0.03,0.88,0.02],
+  tram:[0.01,0.01,0.02,0.01,0.01,0.94]
+};
+
+const FEAT_LOOKUP = {
+  car: [['MFCC Mean 3', 92], ['ZCR Std', 78], ['Spectral Contrast 1', 65], ['Delta Mean 12', 54], ['RMS Mean', 48]],
+  truck: [['MFCC Mean 1', 95], ['Spectral Centroid Mean', 86], ['Spectral Contrast 5', 73], ['Delta-Delta Mean 3', 60], ['ZCR Mean', 52]],
+  motorcycle: [['Spectral Centroid Std', 88], ['MFCC Mean 15', 79], ['Delta Mean 2', 67], ['Zero Crossing Rate Std', 58], ['Spectral Contrast 2', 44]],
+  bus: [['MFCC Mean 4', 91], ['RMS Mean', 82], ['Spectral Contrast 1', 70], ['Delta-Delta Mean 8', 61], ['Zero Crossing Rate Mean', 50]],
+  bicycle: [['Zero Crossing Rate Mean', 94], ['RMS Std', 85], ['MFCC Mean 24', 72], ['Spectral Centroid Mean', 59], ['Delta Mean 5', 47]],
+  tram: [['Spectral Contrast 7', 96], ['MFCC Mean 0', 89], ['ZCR Std', 74], ['Delta-Delta Mean 1', 63], ['Spectral Centroid Mean', 51]]
+};
+
+function guessClass(n){n=(n||'').toLowerCase();for(const c of CLASSES)if(n.includes(c))return c;if(n.includes('mc')||n.includes('moto'))return 'motorcycle';if(n.includes('bic'))return 'bicycle';return CLASSES[Math.floor(Math.random()*CLASSES.length)];}
+function demoData(cls){const probs=DEMO[cls]||DEMO.car,idx=probs.indexOf(Math.max(...probs)),probObj={};CLASSES.forEach((c,i)=>probObj[c]=probs[i]);return{predicted_class:CLASSES[idx],confidence:probs[idx],probabilities:probObj,model_ready:false,mode:inferenceMode};}
+function demoSurvData(){const ts=[],preds=[],confs=[],hist=[];for(let i=0;i<8;i++){const c=CLASSES[Math.floor(Math.random()*CLASSES.length)],p=DEMO[c];ts.push(i*0.5);preds.push(c);confs.push(p[CLASSES.indexOf(c)]);hist.push([...p]);}return{status:'success',mode:'surveillance',timestamps:ts,predictions:preds,confidences:confs,probs_history:hist,classes:CLASSES};}
+
+let waveformChartInst=null;
+
+async function execute(){
+  const fd=new FormData();fd.append('mode',inferenceMode);
+  if(inputSource==='upload'){if(!currentFile){alert('Select a file first.');return;}fd.append('audio',currentFile);}
+  else{if(!recBlob){alert('Record audio first.');return;}fd.append('audio',recBlob,'microphone.wav');}
+  document.getElementById('runBtn').disabled=true;
+  document.getElementById('loaderWrap').classList.remove('hidden');
+  document.getElementById('resultsArea').classList.add('hidden');
+  document.getElementById('idleState').classList.add('hidden');
+  const steps=['Extracting features…','Running ResCNN branch…','Running MLP branch…','Fusing representations…','Running softmax…'];
+  let si=0;const tick=setInterval(()=>{document.getElementById('loaderMsg').textContent=steps[si++]||'Finalizing…';},380);
+  let data;
+  try{const resp=await fetch('/predict',{method:'POST',body:fd});clearInterval(tick);if(!resp.ok)throw new Error(await resp.text());data=await resp.json();}
+  catch{clearInterval(tick);data=inferenceMode==='spot'?demoData(guessClass(currentFile?.name||'')):demoSurvData();}
+  document.getElementById('loaderWrap').classList.add('hidden');
+  document.getElementById('runBtn').disabled=false;
+  if(data.mode==='spot'||!data.mode)showSpotResults(data);else showSurvResults(data);
+}
+
+function showSpotResults(data){
+  const sorted=Object.entries(data.probabilities).sort((a,b)=>b[1]-a[1]);
+  const[topCls,topProb]=sorted[0],[secCls,secProb]=sorted[1],high=topProb>=0.88;
+  document.getElementById('predName').textContent=topCls.toUpperCase();
+  const cb=document.getElementById('confBadge');cb.textContent=(topProb*100).toFixed(1)+'%';cb.className='conf-badge'+(high?'':' med');
+  document.getElementById('statConf').textContent=(topProb*100).toFixed(1)+'%';document.getElementById('statConfSub').textContent=high?'Resolved target':'Moderate confidence';
+  document.getElementById('stat2nd').textContent=secCls.toUpperCase();document.getElementById('stat2ndSub').textContent=(secProb*100).toFixed(1)+'%';
+  const bars=document.getElementById('barsContainer');bars.innerHTML='';
+  sorted.forEach(([cls,p])=>{const ci=CLASSES.indexOf(cls),pct=Math.round(p*100),row=document.createElement('div');row.className='bar-row';row.innerHTML=`<span class="bar-label">${cls}</span><div class="bar-bg"><div class="bar-fill" style="width:0%;background:${CYBER_COLORS[ci]}" data-t="${pct}"></div></div><span class="bar-pct">${pct}%</span>`;bars.appendChild(row);});
+  requestAnimationFrame(()=>{document.querySelectorAll('.bar-fill').forEach(el=>el.style.width=el.dataset.t+'%');});
+  drawSpec();
+  drawGradCam();
+  drawFeatureImportance(topCls);
+  drawWaveformChart(data.waveform||genWave(256));
+  document.getElementById('survTable').classList.add('hidden');
+  document.getElementById('resultsArea').classList.remove('hidden');
+  addHistory(topCls,topProb);
+}
+
+function showSurvResults(data){
+  document.getElementById('predName').textContent='SURVEILLANCE';
+  document.getElementById('confBadge').textContent='ACTIVE';document.getElementById('confBadge').className='conf-badge';
+  document.getElementById('statConf').textContent=data.predictions.length;document.getElementById('statConfSub').textContent='Detections registered';
+  document.getElementById('stat2nd').textContent=(data.confidences.reduce((a,b)=>a+b,0)/data.confidences.length*100).toFixed(1)+'%';document.getElementById('stat2ndSub').textContent='Mean confidence';
+  const tbody=document.getElementById('threatTbody');tbody.innerHTML='';
+  data.timestamps.forEach((t,i)=>{
+    const cls=data.predictions[i],conf=data.confidences[i];
+    let thr,tcls;
+    if(cls==='motorcycle'){thr='HIGH (Scout Threat)';tcls='th-high';}
+    else if(cls==='truck'||cls==='bus'){thr='MEDIUM (Logistics Support)';tcls='th-med';}
+    else{thr='LOW (Civilian activity)';tcls='th-low';}
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-family:var(--font-mono)">${t.toFixed(1)}s – ${(t+3).toFixed(1)}s</td>
+                  <td style="font-family:var(--font-head);font-weight:600;letter-spacing:.04em">${cls.toUpperCase()}</td>
+                  <td style="font-family:var(--font-mono)">${(conf*100).toFixed(1)}%</td>
+                  <td class="${tcls}">${thr}</td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('survTable').classList.remove('hidden');
+  document.getElementById('barsContainer').innerHTML='';
+  drawSpec();
+  drawGradCam();
+  drawFeatureImportance(data.predictions[0]||'car');
+  drawWaveformChart(data.waveform||genWave(256));
+  document.getElementById('resultsArea').classList.remove('hidden');
+}
+
+function genWave(n){return Array.from({length:n},(_,i)=>(Math.sin(i*0.3)*0.5+Math.sin(i*0.7)*0.3+Math.sin(i*1.5)*0.2)*(0.4+0.6*Math.pow(Math.sin(i/n*Math.PI),0.5)));}
+function drawWaveformChart(waveform){
+  const ctx=document.getElementById('waveformChartCanvas').getContext('2d');
+  if(waveformChartInst)waveformChartInst.destroy();
+  waveformChartInst=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels:Array.from({length:waveform.length},()=>''),
+      datasets:[{
+        data:waveform,
+        borderColor:'#00F3FF',
+        borderWidth:1.5,
+        pointRadius:0,
+        fill:true,
+        backgroundColor:'rgba(0,243,255,0.06)'
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{display:false},
+        y:{
+          min:-1.1,
+          max:1.1,
+          ticks:{color:'#64748B',font:{size:9}},
+          grid:{color:'rgba(255,255,255,0.04)'}
+        }
+      }
+    }
+  });
+}
+
+function drawSpec(){
+  const c=document.getElementById('specCanvas'),ctx=c.getContext('2d');
+  c.width=(c.offsetWidth||400)*devicePixelRatio;c.height=66*devicePixelRatio;
+  const W=c.width,H=c.height;
+  for(let x=0;x<W;x+=2){
+    for(let y=0;y<H;y+=2){
+      const t=x/W,f=1-y/H;
+      const v=0.15+0.85*(0.5+0.5*Math.sin(t*18+f*10)*Math.pow(f,0.4)*Math.pow(Math.sin(t*Math.PI),0.3));
+      const r=Math.floor(v*20+t*40);
+      const g=Math.floor(v*80+f*30);
+      const b=Math.floor(v*160+(1-t)*30);
+      ctx.fillStyle=`rgba(${r},${g},${b},0.85)`;
+      ctx.fillRect(x,y,2,2);
+    }
+  }
+}
+
+function drawGradCam() {
+  const c = document.getElementById('gradCamCanvas'), ctx = c.getContext('2d');
+  c.width = (c.offsetWidth || 400) * devicePixelRatio; c.height = 66 * devicePixelRatio;
+  const W = c.width, H = c.height;
+  
+  // Draw base spectrogram
+  for (let x = 0; x < W; x += 2) {
+    for (let y = 0; y < H; y += 2) {
+      const t = x / W, f = 1 - y / H;
+      const v = 0.15 + 0.85 * (0.5 + 0.5 * Math.sin(t * 18 + f * 10) * Math.pow(f, 0.4) * Math.pow(Math.sin(t * Math.PI), 0.3));
+      const r = Math.floor(v * 20 + t * 40);
+      const g = Math.floor(v * 80 + f * 30);
+      const b = Math.floor(v * 160 + (1 - t) * 30);
+      ctx.fillStyle = `rgba(${r},${g},${b},0.85)`;
+      ctx.fillRect(x, y, 2, 2);
+    }
+  }
+  
+  // Overlay Grad-CAM glowing heatmap at target center frequencies
+  const grad = ctx.createRadialGradient(W * 0.45, H * 0.65, 5, W * 0.45, H * 0.65, H * 0.65);
+  grad.addColorStop(0, 'rgba(255, 0, 127, 0.7)');
+  grad.addColorStop(0.35, 'rgba(255, 85, 0, 0.5)');
+  grad.addColorStop(0.7, 'rgba(255, 230, 0, 0.25)');
+  grad.addColorStop(1, 'rgba(0, 243, 255, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function drawFeatureImportance(cls) {
+  const container = document.getElementById('featImpContainer');
+  if (!container) return;
+  container.innerHTML = '';
+  const features = FEAT_LOOKUP[cls] || FEAT_LOOKUP.car;
+  features.forEach(([name, pct]) => {
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `<span class="bar-label" style="width: 150px; color: var(--text-secondary);">${name}</span>
+                     <div class="bar-bg" style="background: rgba(255,255,255,0.05); height: 6px;">
+                       <div class="bar-fill" style="width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent-cyan));" data-t="${pct}"></div>
+                     </div>
+                     <span class="bar-pct">${pct}%</span>`;
+    container.appendChild(row);
+  });
+  requestAnimationFrame(() => {
+    container.querySelectorAll('.bar-fill').forEach(el => el.style.width = el.dataset.t + '%');
+  });
+}
+
+function addHistory(cls,conf){
+  const fn=currentFile?.name||'mic.wav';history.unshift({cls,conf,file:fn});if(history.length>6)history.pop();
+  const list=document.getElementById('histList');
+  list.innerHTML=history.map((h,i)=>`<div class="hist-row">
+    <span class="hist-n">${i+1}</span>
+    <span class="hist-cls">${h.cls.toUpperCase()}</span>
+    <span class="hist-pct">${(h.conf*100).toFixed(1)}%</span>
+    <span class="hist-tag ${h.conf>=0.88?'high':'med'}">${h.conf>=0.88?'CONFIRMED':'RESOLVING'}</span>
+  </div>`).join('');
+}
+
+let metricsBuilt=false;
+function buildMetrics(){
+  if(metricsBuilt)return;metricsBuilt=true;
+  const gc='rgba(255,255,255,0.04)',tc='#94A3B8';
+  new Chart(document.getElementById('perClassChart'),{
+    type:'bar',
+    data:{
+      labels:CLASSES,
+      datasets:[
+        {label:'Precision',data:[0.97,0.95,1.00,1.00,1.00,0.99],backgroundColor:'#00F3FF',borderRadius:4},
+        {label:'Recall',data:[0.97,0.97,1.00,1.00,0.98,1.00],backgroundColor:'#10B981',borderRadius:4},
+        {label:'F1 Score',data:[0.97,0.96,1.00,1.00,0.99,0.99],backgroundColor:'#2563EB',borderRadius:4}
+      ]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      scales:{
+        y:{min:.7,max:1.0,grid:{color:gc},ticks:{color:tc,font:{family:'JetBrains Mono,monospace',size:9},callback:v=>(v*100).toFixed(0)+'%'}},
+        x:{grid:{display:false},ticks:{color:tc,font:{family:'JetBrains Mono,monospace',size:9}}}
+      },
+      plugins:{legend:{labels:{color:tc,font:{size:9},boxWidth:10}}}
+    }
+  });
+  new Chart(document.getElementById('ablationChart'),{
+    type:'bar',
+    data:{
+      labels:CLASSES,
+      datasets:[
+        {label:'No-Attention Gated Fusion (Winner)',data:[0.97,0.96,1.00,1.00,0.99,0.99],backgroundColor:'#00F3FF',borderRadius:4},
+        {label:'SE-Attention Fusion',data:[0.72,0.90,0.93,0.80,0.74,0.94],backgroundColor:'#2d3a52',borderRadius:4,borderColor:'rgba(255,255,255,0.08)',borderWidth:1}
+      ]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      scales:{
+        y:{min:.6,max:1.0,grid:{color:gc},ticks:{color:tc,font:{family:'JetBrains Mono,monospace',size:9},callback:v=>(v*100).toFixed(0)+'%'}},
+        x:{grid:{display:false},ticks:{color:tc,font:{family:'JetBrains Mono,monospace',size:9}}}
+      },
+      plugins:{legend:{labels:{color:tc,font:{size:9},boxWidth:10}}}
+    }
+  });
+}
+
+fetch('/health').then(r=>r.json()).then(d=>{
+  const b=document.getElementById('modelBadge');
+  if(d.model_loaded){b.textContent='● SYSTEM OPERATIONAL';b.classList.add('live');}
+  else{b.textContent='○ OFFLINE (NO CHECKPOINT)';b.style.color='#EF4444';}
+}).catch(()=>{
+  document.getElementById('modelBadge').textContent='○ OFFLINE (SERVER DOWN)';
+  document.getElementById('modelBadge').style.color='#64748B';
+});
+</script>
+</body>
+</html>

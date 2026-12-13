@@ -1,0 +1,15 @@
+=== Model Complexity ===
+Total Parameters: 582,726
+Trainable Parameters: 582,726
+Model Size: 2.22 MB
+Estimated FLOPs (MACs): 41,254,400
+Average Inference Latency: 0.154 ms / sample
+
+=== Multi-Seed Generalization Performance ===
+Test Accuracy: 95.28% ± 1.73%
+Macro F1-Score: 0.8105 ± 0.0849
+Seed 42: Acc=91.97%, F1=0.6463
+Seed 100: Acc=95.47%, F1=0.8279
+Seed 200: Acc=96.09%, F1=0.8434
+Seed 300: Acc=95.88%, F1=0.8434
+Seed 400: Acc=96.98%, F1=0.8917

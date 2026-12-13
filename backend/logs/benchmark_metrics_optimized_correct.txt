@@ -1,0 +1,65 @@
+=== Model Complexity ===
+Total Parameters: 582,726
+Trainable Parameters: 582,726
+Model Size: 2.22 MB
+Estimated FLOPs (MACs): 41,254,400
+
+=== Corrected Multi-Seed Generalization Summary ===
+Test Accuracy:  90.47% ± 0.29% (95% CI: ±0.26%)
+Macro F1-Score: 0.4550 ± 0.0367 (95% CI: ±0.0322)
+Weighted F1:    0.8733 ± 0.0071
+MCC:            0.6334 ± 0.0143
+ECE Calibration:5.72% ± 1.87%
+Average Latency:0.082 ms / sample
+
+=== Per-Seed Breakdown ===
+Seed 42:
+  Accuracy: 90.05%
+  Macro F1: 0.4165
+  ECE:      5.49%
+  Recall bicycle: 0.00%
+  Recall motorcycle: 64.86%
+  Recall car: 98.69%
+  Recall bus: 0.00%
+  Recall truck: 0.00%
+  Recall tram: 94.62%
+Seed 100:
+  Accuracy: 90.67%
+  Macro F1: 0.4384
+  ECE:      2.19%
+  Recall bicycle: 0.00%
+  Recall motorcycle: 67.57%
+  Recall car: 99.34%
+  Recall bus: 0.00%
+  Recall truck: 0.00%
+  Recall tram: 94.62%
+Seed 200:
+  Accuracy: 90.26%
+  Macro F1: 0.4235
+  ECE:      7.05%
+  Recall bicycle: 3.03%
+  Recall motorcycle: 54.05%
+  Recall car: 99.18%
+  Recall bus: 2.63%
+  Recall truck: 0.00%
+  Recall tram: 93.55%
+Seed 300:
+  Accuracy: 90.47%
+  Macro F1: 0.4874
+  ECE:      7.28%
+  Recall bicycle: 12.12%
+  Recall motorcycle: 64.86%
+  Recall car: 98.36%
+  Recall bus: 18.42%
+  Recall truck: 0.00%
+  Recall tram: 93.55%
+Seed 400:
+  Accuracy: 90.88%
+  Macro F1: 0.5093
+  ECE:      6.59%
+  Recall bicycle: 3.03%
+  Recall motorcycle: 78.38%
+  Recall car: 98.36%
+  Recall bus: 21.05%
+  Recall truck: 2.50%
+  Recall tram: 95.70%

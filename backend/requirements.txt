@@ -1,0 +1,12 @@
+torch==2.12.0
+torchaudio==2.11.0
+librosa==0.11.0
+soundfile==0.14.0
+numpy==2.4.6
+pandas==3.0.3
+scikit-learn==1.9.0
+matplotlib==3.10.9
+tqdm==4.68.1
+
+Flask
+streamlit
